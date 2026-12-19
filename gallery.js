@@ -108,16 +108,8 @@ const events = [
 const galleryGrid = document.getElementById('galleryGrid');
 const galleryCount = document.getElementById('galleryCount');
 const galleryEmpty = document.getElementById('galleryEmpty');
-const filterButtons = document.querySelectorAll('.gallery-filter');
+const filterButtons = document.querySelectorAll('.events__filter');
 const eventDialog = document.getElementById('eventDialog');
-const galleryObserver = new IntersectionObserver((entries, revealObserver) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      revealObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.08 });
 
 const destroyBounceCards = (container) => {
   container.querySelectorAll('.bounce-cards').forEach((cards) => cards.destroy?.());
@@ -126,6 +118,11 @@ const destroyBounceCards = (container) => {
 const categoryLabels = {
   attended: 'Attended',
   conducted: 'Conducted',
+};
+
+const setCategory = (element, category) => {
+  element.textContent = categoryLabels[category] || '';
+  element.className = `event-tag event-tag--${category}`;
 };
 
 const formatEventDate = (date) => {
@@ -143,7 +140,7 @@ const getEventImages = (event) => {
 };
 
 const openEvent = (event) => {
-  document.getElementById('dialogCategory').textContent = categoryLabels[event.category];
+  setCategory(document.getElementById('dialogCategory'), event.category);
   document.getElementById('dialogDate').textContent = formatEventDate(event.date);
   document.getElementById('dialogTitle').textContent = event.title;
   const location = document.getElementById('dialogLocation');
@@ -179,11 +176,11 @@ const openEvent = (event) => {
 
 const createEventCard = (event) => {
   const card = document.createElement('article');
-  card.className = 'event-card reveal';
+  card.className = 'event-card';
   const openButton = document.createElement('button');
   openButton.className = 'event-card-open';
   openButton.type = 'button';
-  openButton.setAttribute('aria-label', `Read the story: ${event.title}`);
+  openButton.setAttribute('aria-label', `${event.title}: see photos and story`);
 
   const visual = document.createElement('div');
   visual.className = 'event-card-visual';
@@ -193,7 +190,7 @@ const createEventCard = (event) => {
   } else {
     visual.classList.add('event-card-visual-fallback');
     const fallback = document.createElement('span');
-    fallback.textContent = 'Add an event photo';
+    fallback.textContent = 'No photos yet';
     visual.append(fallback);
   }
   const details = document.createElement('div');
@@ -201,7 +198,7 @@ const createEventCard = (event) => {
   const meta = document.createElement('div');
   meta.className = 'event-meta';
   const category = document.createElement('span');
-  category.textContent = categoryLabels[event.category];
+  setCategory(category, event.category);
   const date = document.createElement('time');
   if (event.date) date.dateTime = event.date;
   date.textContent = formatEventDate(event.date);
@@ -212,7 +209,7 @@ const createEventCard = (event) => {
   summary.textContent = event.summary;
   const readMore = document.createElement('span');
   readMore.className = 'event-card-link';
-  readMore.textContent = 'Read the story ↗';
+  readMore.textContent = 'See photos and story';
   details.append(meta, title, summary, readMore);
   openButton.append(visual, details);
   card.append(openButton);
@@ -227,17 +224,20 @@ const renderEvents = (filter = 'all') => {
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   destroyBounceCards(galleryGrid);
   galleryGrid.replaceChildren(...visibleEvents.map(createEventCard));
-  galleryEmpty.hidden = events.length !== 0;
-  galleryCount.textContent = `${visibleEvents.length} ${visibleEvents.length === 1 ? 'story' : 'stories'}`;
-
-  galleryGrid.querySelectorAll('.reveal').forEach((card) => galleryObserver.observe(card));
+  galleryCount.textContent = `${visibleEvents.length} ${visibleEvents.length === 1 ? 'event' : 'events'}`;
+  galleryEmpty.hidden = visibleEvents.length !== 0;
+  if (!visibleEvents.length) {
+    galleryEmpty.textContent = events.length
+      ? `No ${categoryLabels[filter]?.toLowerCase() || ''} events yet. Choose All to see every event.`
+      : 'No events yet. Check back soon.';
+  }
 };
 
 filterButtons.forEach((button) => {
   button.addEventListener('click', () => {
     filterButtons.forEach((filterButton) => {
       const selected = filterButton === button;
-      filterButton.classList.toggle('active', selected);
+      filterButton.classList.toggle('is-active', selected);
       filterButton.setAttribute('aria-pressed', selected);
     });
     renderEvents(button.dataset.filter);
