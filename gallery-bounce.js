@@ -199,8 +199,9 @@ const createBounceCards = (images, {
     }));
   }
 
+  let resizeObserver = null;
   if (typeof ResizeObserver !== 'undefined') {
-    const resizeObserver = new ResizeObserver(() => {
+    resizeObserver = new ResizeObserver(() => {
       slots = getSlots();
       cards.forEach((card, index) => {
         card.style.width = `${slots[index].size}px`;
@@ -209,6 +210,14 @@ const createBounceCards = (images, {
     });
     resizeObserver.observe(root);
   }
+
+  // Call before removing the cards from the page so the observer and animation can be released.
+  root.destroy = () => {
+    if (resizeObserver) resizeObserver.disconnect();
+    if (animationFrame) cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+  };
+
   wake();
   return root;
 };

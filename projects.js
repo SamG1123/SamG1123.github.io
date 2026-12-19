@@ -26,7 +26,7 @@ const fetchPublicRepositories = async () => {
     page += 1;
   }
 
-  return repositories;
+  return repositories.filter((repository) => !repository.fork);
 };
 
 const createProjectCard = (repository, overrides) => {

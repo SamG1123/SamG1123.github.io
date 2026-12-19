@@ -26,8 +26,8 @@ const events = [
     },
     {
       src: 'public/events/hacksurge2.jpg',
-      alt: 'Augmetix Club core team members',
-      caption: 'Augmetix Club core team members at HackSurgeX.',
+      alt: 'Augmentix Club core team members',
+      caption: 'Augmentix Club core team members at HackSurgeX.',
     },
     {
       src: 'public/events/hacksurge3.jpg',
@@ -41,7 +41,7 @@ const events = [
     date: '2024-05-24',
     location: 'NMIT Bengaluru',
     summary: 'A 48 hour in person hackathon organized by CSE department of NMIT Bengaluru.',
-    story: 'NMIT Hacks 2024 is a national-level in-person 48-hour hackathon conducted by the CSE department of NITTE Meenakshi Institute of Technology, where tech enthusiasts are provided a platform to showcase their creativity and innovation to solve real-world problems.',
+    story: 'NMIT Hacks 2024 was a national-level in-person 48-hour hackathon conducted by the CSE department of NITTE Meenakshi Institute of Technology, where tech enthusiasts were given a platform to showcase their creativity and innovation to solve real-world problems.',
     images: [{
       src: 'public/events/nmithacks1.jpg',
       alt: 'My hackathon team at NMIT Hacks 2024',
@@ -80,7 +80,7 @@ const events = [
     category: 'attended',
     date: '2024-10-21',
     location: 'NMIT Bengaluru',
-    summary: 'A 5-day seminar and workshop series hosted by Neural Nexus, the Artificial Intelligence and Machine Learning student club at NMIT ',
+    summary: 'A 5-day seminar and workshop series hosted by Neural Nexus, the Artificial Intelligence and Machine Learning student club at NMIT.',
     story: 'Throughout the 5 day seminar and workshop series, I learned about the fundamentals of Generative AI and its core concepts, including the architecture by diving deep into neural networks and machine learning algorithms. I also practically implemented a Generative AI model using tools like LangSmith in RAG workflows.',
     images: [{
       src: 'public/events/aiunchained1.jpg',
@@ -118,6 +118,10 @@ const galleryObserver = new IntersectionObserver((entries, revealObserver) => {
     }
   });
 }, { threshold: 0.08 });
+
+const destroyBounceCards = (container) => {
+  container.querySelectorAll('.bounce-cards').forEach((cards) => cards.destroy?.());
+};
 
 const categoryLabels = {
   attended: 'Attended',
@@ -159,6 +163,7 @@ const openEvent = (event) => {
     imageCaption.textContent = images[index]?.caption || '';
     imageCaption.hidden = !imageCaption.textContent;
   };
+  destroyBounceCards(dialogGallery);
   dialogGallery.replaceChildren();
   imageCaption.hidden = true;
   if (images.length) {
@@ -216,7 +221,11 @@ const createEventCard = (event) => {
 };
 
 const renderEvents = (filter = 'all') => {
-  const visibleEvents = events.filter((event) => filter === 'all' || event.category === filter);
+  // Newest first; events without a date go last.
+  const visibleEvents = events
+    .filter((event) => filter === 'all' || event.category === filter)
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  destroyBounceCards(galleryGrid);
   galleryGrid.replaceChildren(...visibleEvents.map(createEventCard));
   galleryEmpty.hidden = events.length !== 0;
   galleryCount.textContent = `${visibleEvents.length} ${visibleEvents.length === 1 ? 'story' : 'stories'}`;
@@ -237,6 +246,10 @@ filterButtons.forEach((button) => {
 
 eventDialog.addEventListener('click', (event) => {
   if (event.target === eventDialog) eventDialog.close();
+});
+
+eventDialog.addEventListener('close', () => {
+  destroyBounceCards(document.getElementById('dialogGallery'));
 });
 
 renderEvents();

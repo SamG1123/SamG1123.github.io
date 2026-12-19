@@ -20,10 +20,39 @@ mobileNav.querySelectorAll('a').forEach((link) => {
   });
 });
 
-themeToggle.addEventListener('click', () => {
-  body.classList.toggle('light');
+const syncThemeIcon = () => {
   themeToggle.textContent = body.classList.contains('light') ? '☼' : '◐';
+};
+syncThemeIcon();
+
+themeToggle.addEventListener('click', () => {
+  const light = body.classList.toggle('light');
+  syncThemeIcon();
+  try {
+    localStorage.setItem('theme', light ? 'light' : 'dark');
+  } catch {
+    // Storage can be unavailable (e.g. private mode); the toggle still works for this page.
+  }
 });
+
+const year = document.getElementById('year');
+if (year) year.textContent = new Date().getFullYear();
+
+// Featured project descriptions come from projects.json (shared with the projects page);
+// the text in the HTML is only a fallback if the file can't be loaded.
+const repoDescriptions = document.querySelectorAll('[data-repo]');
+if (repoDescriptions.length) {
+  fetch('projects.json')
+    .then((response) => (response.ok ? response.json() : {}))
+    .then((projects) => {
+      const byName = Object.fromEntries(Object.entries(projects).map(([name, details]) => [name.toLowerCase(), details]));
+      repoDescriptions.forEach((element) => {
+        const description = byName[element.dataset.repo.toLowerCase()]?.description;
+        if (typeof description === 'string' && description) element.textContent = description;
+      });
+    })
+    .catch(() => {});
+}
 
 copyEmail.addEventListener('click', async () => {
   try {
